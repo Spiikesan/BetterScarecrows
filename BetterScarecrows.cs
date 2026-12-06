@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Oxide.Plugins
 {
-    [Info("Better Scarecrows", "Spiikesan", "1.5.10")]
+    [Info("Better Scarecrows", "Spiikesan", "1.6.1")]
     [Description("Fix and improve scarecrows")]
     public class BetterScarecrows : RustPlugin
     {
@@ -684,6 +684,10 @@ namespace Oxide.Plugins
         {
             BasePlayer[] players = new BasePlayer[1];
 
+            // Rust.Ai.AiManager.ai_to_player_distance_wakeup_range was removed by Facepunch
+            // in a Rust update; this is its former default value.
+            const float AI_WAKEUP_RANGE = 160f;
+
             public Awaken() : base(GetAIState(AICustomState.Awaken))
             {
             }
@@ -692,7 +696,7 @@ namespace Oxide.Plugins
             {
                 StateStatus status = StateStatus.Finished;
                 if (Rust.Ai.AiManager.ai_dormant
-                    && BaseEntity.Query.Server.GetPlayersInSphere(entity.transform.position, Rust.Ai.AiManager.ai_to_player_distance_wakeup_range, players, (p) => p.userID.IsSteamId()) == 0)
+                    && BaseEntity.Query.Server.GetPlayersInSphere(entity.transform.position, AI_WAKEUP_RANGE, players, (p) => p.userID.IsSteamId()) == 0)
                 {
                     status = StateStatus.Error;
                 }
