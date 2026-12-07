@@ -106,6 +106,11 @@ namespace Oxide.Plugins
             [JsonProperty("UseCustomAI")]
             public bool UseCustomAI = true;
 
+            // Replaces the removed Rust.Ai.AiManager.ai_to_player_distance_wakeup_range convar
+            // (default 160). Lower it on large maps / weaker hardware to save AI CPU time.
+            [JsonProperty("AIWakeupRange")]
+            public float AIWakeupRange = 160f;
+
             public Sounds Sounds = new Sounds();
 
             [JsonProperty("ConVars")]
@@ -684,10 +689,6 @@ namespace Oxide.Plugins
         {
             BasePlayer[] players = new BasePlayer[1];
 
-            // Rust.Ai.AiManager.ai_to_player_distance_wakeup_range was removed by Facepunch
-            // in a Rust update; this is its former default value.
-            const float AI_WAKEUP_RANGE = 160f;
-
             public Awaken() : base(GetAIState(AICustomState.Awaken))
             {
             }
@@ -696,7 +697,7 @@ namespace Oxide.Plugins
             {
                 StateStatus status = StateStatus.Finished;
                 if (Rust.Ai.AiManager.ai_dormant
-                    && BaseEntity.Query.Server.GetPlayersInSphere(entity.transform.position, AI_WAKEUP_RANGE, players, (p) => p.userID.IsSteamId()) == 0)
+                    && BaseEntity.Query.Server.GetPlayersInSphere(entity.transform.position, _instance?._config?.AIWakeupRange ?? 160f, players, (p) => p.userID.IsSteamId()) == 0)
                 {
                     status = StateStatus.Error;
                 }
