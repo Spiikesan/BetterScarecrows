@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Oxide.Plugins
 {
-    [Info("Better Scarecrows", "Spiikesan", "1.5.10")]
+    [Info("Better Scarecrows", "Spiikesan", "1.6.1")]
     [Description("Fix and improve scarecrows")]
     public class BetterScarecrows : RustPlugin
     {
@@ -105,6 +105,11 @@ namespace Oxide.Plugins
 
             [JsonProperty("UseCustomAI")]
             public bool UseCustomAI = true;
+
+            // Replaces the removed Rust.Ai.AiManager.ai_to_player_distance_wakeup_range convar
+            // (default 160). Lower it on large maps / weaker hardware to save AI CPU time.
+            [JsonProperty("AIWakeupRange")]
+            public float AIWakeupRange = 160f;
 
             public Sounds Sounds = new Sounds();
 
@@ -692,7 +697,7 @@ namespace Oxide.Plugins
             {
                 StateStatus status = StateStatus.Finished;
                 if (Rust.Ai.AiManager.ai_dormant
-                    && BaseEntity.Query.Server.GetPlayersInSphere(entity.transform.position, Rust.Ai.AiManager.ai_to_player_distance_wakeup_range, players, (p) => p.userID.IsSteamId()) == 0)
+                    && BaseEntity.Query.Server.GetPlayersInSphere(entity.transform.position, _instance?._config?.AIWakeupRange ?? 160f, players, (p) => p.userID.IsSteamId()) == 0)
                 {
                     status = StateStatus.Error;
                 }
